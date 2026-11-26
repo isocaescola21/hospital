@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Vida Plenna - Médico</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/atalhos.js" defer></script>
+</head>
+<body>
+    <main class="container medico-container">
+        <nav class="page-nav" aria-label="Navegação">
+            <a href="index.html">Voltar ao início</a>
+        </nav>
+
+        <header class="app-page-header">
+            <img src="logo2.png" class="brand-logo" alt="Hospital Vida Plenna">
+            <div>
+                <p class="app-eyebrow">Hospital Vida Plenna</p>
+                <h1>Painel médico</h1>
+                <p>Acompanhe os pacientes e registre as consultas.</p>
+            </div>
+        </header>
+
+        <section class="medico-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Pacientes aguardando atendimento</h2>
+                    <p id="mensagem-pacientes" role="status" aria-live="polite"></p>
+                </div>
+                <button type="button" class="btn-secondary" id="atualizar-pacientes">
+                    Atualizar lista
+                </button>
+            </div>
+            <div id="pacientes" class="medico-patients-grid"></div>
+        </section>
+
+        <section class="medico-section">
+            <div class="section-heading">
+                <h2>Consulta médica</h2>
+                <p>Selecione um paciente antes de salvar a consulta.</p>
+            </div>
+            <form id="form-consulta" class="consulta-form">
+                <div class="consulta-form-grid">
+                    <div class="form-field">
+                        <label for="paciente">Paciente selecionado</label>
+                        <input id="paciente" readonly placeholder="Selecione um paciente" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="diagnostico">Diagnóstico</label>
+                        <input id="diagnostico" placeholder="Informe o diagnóstico" required>
+                    </div>
+                    <div class="form-field medication-field">
+                        <div class="medication-heading">
+                            <label>Medicamentos utilizados</label>
+                            <button type="button" class="btn-secondary"
+                                    id="adicionar-medicamento">
+                                Adicionar medicamento
+                            </button>
+                        </div>
+                        <p class="medication-help">
+                            A quantidade informada será descontada do estoque ao salvar a consulta.
+                        </p>
+                        <div id="medicamentos-utilizados"
+                             class="medication-list"></div>
+                        <p id="mensagem-estoque-medico" class="medication-status"
+                           role="status" aria-live="polite"></p>
+                    </div>
+                    <div class="form-field">
+                        <label for="obs">Observações</label>
+                        <textarea id="obs" placeholder="Observações"></textarea>
+                    </div>
+                </div>
+                <button type="submit">Salvar consulta</button>
+                <p id="mensagem-consulta" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        let pacientes = [];
+        let pacienteSelecionado = null;
+        let itensEstoque = [];
+        let estoqueCarregado = false;
+        let sequenciaMedicamentos = 0;
+
+        async function carregarEstoque() {
+            const botaoAdicionar =
+                document.getElementById("adicionar-medicamento");
+            const mensagemEstoque =
+                document.getElementById("mensagem-estoque-medico");
+
+            try {
+                const resposta = await fetch("/estoque");
+                const dados = await resposta.json();
+                if (!resposta.ok) {
+                    throw new Error(dados.erro || "Erro ao carregar o estoque.");
+                }
+                if (!Array.isArray(dados)) {
+                    throw new Error("O servidor retornou uma lista de estoque inválida.");
+                }
+
+                itensEstoque = dados.filter(item =>
+                    Number.isSafeInteger(item.quantidade) && item.quantidade > 0
+                );
+                estoqueCarregado = true;
+                botaoAdicionar.disabled = itensEstoque.length === 0;
+                mensagemEstoque.textContent = itensEstoque.length
+                    ? ""
+                    : "Não há medicamentos disponíveis. Cadastre ou reponha o estoque no almoxarifado.";
+            } catch (erro) {
+                itensEstoque = [];
+                estoqueCarregado = false;
+                botaoAdicionar.disabled = true;
+                mensagemEstoque.textContent = erro.message ||
+                    "Não foi possível carregar o estoque.";
+            }
+        }
+
+        function atualizarLimiteQuantidade(linha) {
+            const select = linha.querySelector(".medication-select");
+            const quantidade = linha.querySelector(".medication-quantity");
+            const item = itensEstoque.find(
+                medicamento => String(medicamento.id) === select.value
+            );
+
+            quantidade.max = item ? String(item.quantidade) : "";
+            quantidade.setCustomValidity(
+                item && Number(quantidade.value) > item.quantidade
+                    ? `Disponível: ${item.quantidade} ${item.unidade}.`
+                    : ""
+            );
+        }
+
+        function adicionarLinhaMedicamento() {
+            const lista = document.getElementById("medicamentos-utilizados");
+            const numero = ++sequenciaMedicamentos;
+            const linha = document.createElement("div");
+            linha.className = "medication-row";
+
+            const campoMedicamento = document.createElement("div");
+            campoMedicamento.className = "form-field";
+            const labelMedicamento = document.createElement("label");
+            labelMedicamento.htmlFor = `medicamento-${numero}`;
+            labelMedicamento.textContent = "Medicamento";
+            const select = document.createElement("select");
+            select.id = `medicamento-${numero}`;
+            select.className = "medication-select";
+            select.required = true;
+
+            const opcaoInicial = document.createElement("option");
+            opcaoInicial.value = "";
+            opcaoInicial.textContent = "Selecione do estoque";
+            select.appendChild(opcaoInicial);
+            itensEstoque.forEach(item => {
+                const opcao = document.createElement("option");
+                opcao.value = String(item.id);
+                opcao.textContent =
+                    `${item.nome} — ${item.quantidade} ${item.unidade} disponíveis`;
+                select.appendChild(opcao);
+            });
+            campoMedicamento.append(labelMedicamento, select);
+
+            const campoQuantidade = document.createElement("div");
+            campoQuantidade.className = "form-field";
+            const labelQuantidade = document.createElement("label");
+            labelQuantidade.htmlFor = `quantidade-medicamento-${numero}`;
+            labelQuantidade.textContent = "Quantidade usada";
+            const inputQuantidade = document.createElement("input");
+            inputQuantidade.id = `quantidade-medicamento-${numero}`;
+            inputQuantidade.className = "medication-quantity";
+            inputQuantidade.type = "number";
+            inputQuantidade.min = "1";
+            inputQuantidade.step = "1";
+            inputQuantidade.value = "1";
+            inputQuantidade.required = true;
+            campoQuantidade.append(labelQuantidade, inputQuantidade);
+
+            const remover = document.createElement("button");
+            remover.type = "button";
+            remover.className = "btn-danger-sm medication-remove";
+            remover.textContent = "Remover";
+            remover.setAttribute("aria-label", "Remover medicamento da consulta");
+            remover.addEventListener("click", () => linha.remove());
+
+            select.addEventListener("change", () =>
+                atualizarLimiteQuantidade(linha)
+            );
+            inputQuantidade.addEventListener("input", () =>
+                atualizarLimiteQuantidade(linha)
+            );
+
+            linha.append(campoMedicamento, campoQuantidade, remover);
+            lista.appendChild(linha);
+            select.focus();
+        }
+
+        function adicionarInformacao(card, titulo, valor) {
+            const paragrafo = document.createElement("p");
+            const rotulo = document.createElement("strong");
+            rotulo.textContent = `${titulo}: `;
+            paragrafo.append(rotulo, document.createTextNode(valor || "Não informado"));
+            card.appendChild(paragrafo);
+        }
+
+        async function carregarPacientes() {
+            const lista = document.getElementById("pacientes");
+            const mensagem = document.getElementById("mensagem-pacientes");
+            lista.replaceChildren();
+            mensagem.textContent = "Carregando pacientes...";
+
+            try {
+                const resposta = await fetch("/pacientes-medico");
+                const dados = await resposta.json();
+                if (!resposta.ok) {
+                    throw new Error(dados.erro || "Erro ao buscar pacientes.");
+                }
+                if (!Array.isArray(dados)) {
+                    throw new Error("O servidor retornou uma lista inválida.");
+                }
+
+                pacientes = dados;
+                mensagem.textContent = dados.length
+                    ? `${dados.length} paciente(s) aguardando atendimento.`
+                    : "Nenhum paciente aguardando atendimento.";
+
+                dados.forEach((paciente) => {
+                    const card = document.createElement("section");
+                    card.className = "card medico-patient-card";
+
+                    const nome = document.createElement("h2");
+                    nome.textContent = paciente.nome || "Paciente sem nome";
+                    card.appendChild(nome);
+
+                    adicionarInformacao(card, "CPF", paciente.cpf);
+                    adicionarInformacao(card, "Tipo", paciente.tipo);
+                    adicionarInformacao(
+                        card,
+                        "Sintomas",
+                        Array.isArray(paciente.sintomas)
+                            ? paciente.sintomas.join(", ")
+                            : paciente.sintomas
+                    );
+                    adicionarInformacao(
+                        card,
+                        "Temperatura",
+                        paciente.temperatura == null
+                            ? "Não informada"
+                            : `${paciente.temperatura} °C`
+                    );
+                    adicionarInformacao(card, "Risco", paciente.risco);
+                    adicionarInformacao(card, "Alergia", paciente.alergia);
+                    adicionarInformacao(card, "Observação da triagem", paciente.observacao);
+
+                    const botao = document.createElement("button");
+                    botao.type = "button";
+                    botao.className = "medico-action-button";
+                    botao.textContent = "Atender";
+                    botao.addEventListener("click", () => {
+                        pacienteSelecionado = paciente;
+                        document.getElementById("paciente").value =
+                            paciente.nome || "Paciente sem nome";
+                        document.getElementById("diagnostico").focus();
+                    });
+                    card.appendChild(botao);
+                    lista.appendChild(card);
+                });
+            } catch (erro) {
+                mensagem.textContent = erro.message ||
+                    "Não foi possível carregar os pacientes.";
+            }
+        }
+
+        document.getElementById("form-consulta")
+            .addEventListener("submit", async (evento) => {
+                evento.preventDefault();
+                const formulario = evento.currentTarget;
+                const mensagem = document.getElementById("mensagem-consulta");
+
+                if (!pacienteSelecionado) {
+                    mensagem.textContent = "Selecione um paciente antes de salvar.";
+                    return;
+                }
+
+                if (!estoqueCarregado) {
+                    mensagem.textContent =
+                        "Aguarde o carregamento do estoque antes de salvar a consulta.";
+                    return;
+                }
+
+                const botao = formulario.querySelector("button");
+                botao.disabled = true;
+                mensagem.textContent = "";
+
+                try {
+                    const resposta = await fetch("/consulta", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            pacienteId: pacienteSelecionado.id,
+                            diagnostico: document.getElementById("diagnostico").value.trim(),
+                            medicamentos: Array.from(
+                                document.querySelectorAll(".medication-row")
+                            ).map(linha => ({
+                                estoqueId: Number(
+                                    linha.querySelector(".medication-select").value
+                                ),
+                                quantidade: Number(
+                                    linha.querySelector(".medication-quantity").value
+                                )
+                            })),
+                            obs: document.getElementById("obs").value.trim()
+                        })
+                    });
+                    const dados = await resposta.json();
+                    if (!resposta.ok) {
+                        throw new Error(dados.erro || "Erro ao salvar consulta.");
+                    }
+
+                    mensagem.textContent = dados.mensagem || "Consulta salva.";
+                    formulario.reset();
+                    document.getElementById("medicamentos-utilizados")
+                        .replaceChildren();
+                    pacienteSelecionado = null;
+                    await Promise.all([carregarPacientes(), carregarEstoque()]);
+                } catch (erro) {
+                    mensagem.textContent = erro.message ||
+                        "Não foi possível salvar a consulta.";
+                } finally {
+                    botao.disabled = false;
+                }
+            });
+
+        document.getElementById("atualizar-pacientes")
+            .addEventListener("click", carregarPacientes);
+
+        document.getElementById("adicionar-medicamento")
+            .addEventListener("click", adicionarLinhaMedicamento);
+
+        Promise.all([carregarPacientes(), carregarEstoque()]);
+    </script>
+</body>
+</html>

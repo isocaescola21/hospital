@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administração - Hospital Vida Plenna</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/atalhos.js" defer></script>
+</head>
+<body>
+    <main class="container admin-container">
+        <nav class="admin-nav" aria-label="Navegação">
+            <a href="index.html">Voltar ao login</a>
+            <a href="almoxarifado.html">Abrir almoxarifado</a>
+        </nav>
+        <header class="admin-heading">
+            <p class="admin-eyebrow">Hospital Vida Plenna</p>
+            <h1>Cadastrar usuário</h1>
+            <p>Crie acessos para os diferentes setores do sistema.</p>
+        </header>
+
+        <section class="admin-panel" aria-label="Cadastro de usuário">
+        <form id="formUsuario" class="admin-form">
+            <input type="text" id="usuario" autocomplete="username"
+                   placeholder="Nome de usuário" required>
+            <input type="password" id="senha" autocomplete="new-password"
+                   minlength="8" placeholder="Senha (mínimo 8 caracteres)" required>
+            <select id="tipo" required>
+                <option value="">Selecione o setor</option>
+                <option value="atendimento">Atendimento</option>
+                <option value="triagem">Triagem</option>
+                <option value="medico">Médico</option>
+                <option value="almoxarifado">Almoxarifado</option>
+            </select>
+            <button type="submit">Cadastrar usuário</button>
+            <p id="mensagem" role="status"></p>
+        </form>
+        </section>
+
+        <section class="admin-users">
+            <div class="admin-section-heading">
+                <h2>Usuários cadastrados</h2>
+                <p>Contas disponíveis no sistema</p>
+            </div>
+            <div id="listaUsuarios" class="admin-users-grid"></div>
+        </section>
+    </main>
+
+    <script>
+        const formulario = document.getElementById("formUsuario");
+        const mensagem = document.getElementById("mensagem");
+        const lista = document.getElementById("listaUsuarios");
+
+        async function carregarUsuarios() {
+            try {
+                const resposta = await fetch("/usuarios");
+                const usuarios = await resposta.json();
+                if (!resposta.ok) {
+                    throw new Error(usuarios.erro || "Erro ao buscar usuários.");
+                }
+
+                lista.replaceChildren();
+                usuarios.forEach(usuario => {
+                    const card = document.createElement("div");
+                    card.className = "card admin-user-card";
+                    const texto = document.createElement("p");
+                    texto.textContent = `${usuario.usuario} — ${usuario.tipo}`;
+                    card.appendChild(texto);
+                    lista.appendChild(card);
+                });
+            } catch (erro) {
+                lista.textContent = erro.message ||
+                    "Não foi possível carregar os usuários.";
+            }
+        }
+
+        formulario.addEventListener("submit", async evento => {
+            evento.preventDefault();
+            const botao = formulario.querySelector("button");
+            botao.disabled = true;
+            mensagem.textContent = "";
+
+            try {
+                const resposta = await fetch("/usuarios", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        usuario: document.getElementById("usuario").value.trim(),
+                        senha: document.getElementById("senha").value,
+                        tipo: document.getElementById("tipo").value
+                    })
+                });
+                const dados = await resposta.json();
+                if (!resposta.ok) {
+                    throw new Error(dados.erro || "Erro ao cadastrar usuário.");
+                }
+
+                formulario.reset();
+                mensagem.textContent = dados.mensagem ||
+                    "Usuário cadastrado com sucesso.";
+                await carregarUsuarios();
+            } catch (erro) {
+                mensagem.textContent = erro.message ||
+                    "Não foi possível conectar ao servidor.";
+            } finally {
+                botao.disabled = false;
+            }
+        });
+
+        carregarUsuarios();
+    </script>
+</body>
+</html>

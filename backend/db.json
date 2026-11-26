@@ -1,0 +1,330 @@
+{
+  "usuarios": [
+    {
+      "usuario": "admin",
+      "tipo": "medico",
+      "senhaHash": "5989cf4d67010ac4a76c29cc9842038b:a20f0d229cbaf190731d3a0c24dcb689e9a21ff4cc9393395dd355c9da27a730171bf873f4a267e5805d2965b1958dc30240ba844a3981e585a7caa26fcb608c"
+    },
+    {
+      "usuario": "triagem",
+      "tipo": "triagem",
+      "senhaHash": "0bfc33fc80cc03a9ef0ea15649ed10e9:dbca58f6a3cebb4cc351954efc740d986522d59e6b96dce2beb1cdd7c19140a6eed6c75c71341342926ec24842e177d362f92876b7426a605630bd6aea158fc0"
+    },
+    {
+      "usuario": "atendimento",
+      "tipo": "atendimento",
+      "senhaHash": "ba0982e7ea0d66f0dca7845befcaf904:9dbec892d5f56a4172b701749626e9b1c7035636d8bd864bcb9489611aa088772331fe0f28d8f618b3a089dbd068c00e31960b74531f112ca959753460b1b7e6"
+    },
+    {
+      "usuario": "medico",
+      "tipo": "medico",
+      "senhaHash": "dcc1c4532401ba5d14e9d69a91cf5c66:4fb1c086d6ec1b4a3fe7cb1deee9814680bef3dad37c59415526fbe1dfd9818f01b704f601e5c5c086c0f54ccaf97bf918dcb2c3732d96bbceb325d01de8a631"
+    },
+    {
+      "id": 1792668163431,
+      "usuario": "maria",
+      "tipo": "medico",
+      "senhaHash": "57499413c56417c031dc8a3d4999ef33:3283f922926f57e533af6b1b55e8c767dbc523447f956540ca66f7f2625265e7daf59f15f60e6f0ea1e7a43d654b4ff9b7e40b552b37c07692bbc115dffce130"
+    },
+    {
+      "id": 1792669882618,
+      "usuario": "carla",
+      "tipo": "medico",
+      "senhaHash": "905bca13d79f8b68e431779e4eda8b1d:4b698a7f01a6e3fc5b365b4fbe6d55c493d33357d604d952d5bfdc8152a42a66f93690b70836e0b82231962cc540cbf56af6dba542bcaaafc220dc672bab036a"
+    },
+    {
+      "id": 1792670678749,
+      "usuario": "rafa",
+      "tipo": "medico",
+      "senhaHash": "377c9282e1a88263cdc8ca6b22779f61:4f24bbe7f5be23ff95438f230a39cf97c704c3863d4f9b67a009846bb762f4b7378d06173547bf84f024a432a5170143c6f267db143e6405a8bd4a35f52c2fdf"
+    },
+    {
+      "id": 1792671181851,
+      "usuario": "Lara",
+      "tipo": "medico",
+      "senhaHash": "a3d4c645ae4fa27330c0126b4b32e47a:37bec525f1c2842a887d6efcbb592a6208202302b3bdde16fb6d0229d5f9478a79f5f9f9a05c5a33f2703cb2be44e630dad26c50cddbe93b78b531300573dc17"
+    }
+  ],
+  "pacientes": [
+    {
+      "id": 1786622156353,
+      "nome": "ANA",
+      "cpf": "14521452878",
+      "tipo": "Particular",
+      "status": "atendido",
+      "sintomas": "coriza",
+      "temperatura": 7,
+      "alergia": "dipirona",
+      "observacao": "jjjj",
+      "risco": "verde",
+      "diagnostico": "louca",
+      "observacaoMedica": "",
+      "conduta": "Paracetamol"
+    },
+    {
+      "id": 1786622267606,
+      "nome": "carla",
+      "cpf": "78541230698",
+      "tipo": "Particular",
+      "status": "atendido",
+      "sintomas": "hemorragia",
+      "temperatura": 54,
+      "alergia": "dipirona",
+      "observacao": "ljoli",
+      "risco": "vermelho",
+      "diagnostico": "wwww",
+      "observacaoMedica": "",
+      "conduta": "Dipirona"
+    },
+    {
+      "id": 1792671986518,
+      "nome": "rafa",
+      "cpf": "090972625262",
+      "tipo": "Particular",
+      "status": "triagem",
+      "createdAt": "2026-10-22T12:26:26.518Z"
+    },
+    {
+      "id": 1792672168798,
+      "nome": "ana",
+      "telefone": "55334557855",
+      "cpf": "12542154215",
+      "tipo": "Convênio",
+      "status": "aguardando_triagem",
+      "sintomas": "",
+      "temperatura": null,
+      "alergia": "",
+      "observacao": "",
+      "risco": "",
+      "diagnostico": "",
+      "observacaoMedica": "",
+      "conduta": "",
+      "createdAt": "2026-10-22T12:29:28.798Z"
+    },
+    {
+      "id": 1795705346701,
+      "nome": "ANA",
+      "telefone": "64558774154",
+      "cpf": "23445555555",
+      "tipo": "Convênio",
+      "status": "atendido",
+      "sintomas": "hemorragia",
+      "temperatura": 12,
+      "alergia": "Nenhuma informada",
+      "observacao": "",
+      "risco": "vermelho",
+      "diagnostico": "Hemorragia",
+      "observacaoMedica": "",
+      "conduta": "Dipirona",
+      "createdAt": "2026-11-26T15:02:26.701Z"
+    },
+    {
+      "id": 1795705586350,
+      "nome": "ANA",
+      "telefone": "64558774154",
+      "cpf": "72827272726",
+      "tipo": "Convênio",
+      "status": "atendido",
+      "sintomas": "dor no peito",
+      "temperatura": 17,
+      "alergia": "Nenhuma informada",
+      "observacao": "",
+      "risco": "vermelho",
+      "diagnostico": "Falta de ar",
+      "observacaoMedica": "",
+      "conduta": "Paracetamol 750 mg",
+      "createdAt": "2026-11-26T15:06:26.350Z"
+    }
+  ],
+  "triagens": [
+    {
+      "id": 1786622174595,
+      "pacienteId": 1786622156353,
+      "pacienteNome": "ANA",
+      "cpf": "14521452878",
+      "sintomas": "coriza",
+      "temperatura": 7,
+      "alergia": "dipirona",
+      "observacao": "jjjj",
+      "risco": "verde",
+      "data": "2026-08-13T11:56:14.595Z"
+    },
+    {
+      "id": 1786622277779,
+      "pacienteId": 1786622267606,
+      "pacienteNome": "carla",
+      "cpf": "78541230698",
+      "sintomas": "hemorragia",
+      "temperatura": 54,
+      "alergia": "dipirona",
+      "observacao": "ljoli",
+      "risco": "vermelho",
+      "data": "2026-08-13T11:57:57.779Z"
+    },
+    {
+      "id": 1795705546574,
+      "pacienteId": 1795705346701,
+      "pacienteNome": "ANA",
+      "cpf": "23445555555",
+      "sintomas": "hemorragia",
+      "temperatura": 12,
+      "alergia": "Nenhuma informada",
+      "observacao": "",
+      "risco": "vermelho",
+      "status": "aguardando_medico",
+      "data": "2026-11-26T15:05:46.574Z"
+    },
+    {
+      "id": 1795705886927,
+      "pacienteId": 1795705586350,
+      "pacienteNome": "ANA",
+      "cpf": "72827272726",
+      "sintomas": "dor no peito",
+      "temperatura": 17,
+      "alergia": "Nenhuma informada",
+      "observacao": "",
+      "risco": "vermelho",
+      "status": "aguardando_medico",
+      "data": "2026-11-26T15:11:26.927Z"
+    }
+  ],
+  "consultas": [
+    {
+      "id": 1792670692917,
+      "paciente": "",
+      "diagnostico": "",
+      "medicacao": "",
+      "obs": "",
+      "createdAt": "2026-10-22T12:04:52.917Z"
+    },
+    {
+      "id": 1795704869535,
+      "pacienteId": 1786622156353,
+      "paciente": "ANA",
+      "diagnostico": "louca",
+      "medicacao": "Paracetamol",
+      "obs": "",
+      "createdAt": "2026-11-26T14:54:29.535Z"
+    },
+    {
+      "id": 1795704931846,
+      "pacienteId": 1786622267606,
+      "paciente": "carla",
+      "diagnostico": "wwww",
+      "medicacao": "Dipirona",
+      "obs": "",
+      "createdAt": "2026-11-26T14:55:31.846Z"
+    },
+    {
+      "id": 1795705648198,
+      "pacienteId": 1795705346701,
+      "paciente": "ANA",
+      "diagnostico": "Hemorragia",
+      "medicacao": "Dipirona",
+      "medicamentos": [
+        {
+          "estoqueId": 1795705270485,
+          "nome": "Dipirona",
+          "quantidade": 16,
+          "unidade": "comprimidos"
+        }
+      ],
+      "obs": "",
+      "createdAt": "2026-11-26T15:07:28.198Z"
+    },
+    {
+      "id": 1795705936830,
+      "pacienteId": 1795705586350,
+      "paciente": "ANA",
+      "diagnostico": "Falta de ar",
+      "medicacao": "Paracetamol 750 mg",
+      "medicamentos": [
+        {
+          "estoqueId": 1795704835051,
+          "nome": "Paracetamol 750 mg",
+          "quantidade": 8,
+          "unidade": "comprimidos"
+        }
+      ],
+      "obs": "",
+      "createdAt": "2026-11-26T15:12:16.830Z"
+    }
+  ],
+  "chamadasTV": [
+    {
+      "id": 1792672191110,
+      "pacienteId": 1786622156353,
+      "paciente": "ANA",
+      "localTipo": "GUICHÊ",
+      "localNumero": "1",
+      "data": "2026-10-22T12:29:51.110Z"
+    },
+    {
+      "id": 1792672382524,
+      "pacienteId": 1786622156353,
+      "paciente": "ANA",
+      "localTipo": "GUICHÊ",
+      "localNumero": "1",
+      "data": "2026-10-22T12:33:02.524Z"
+    },
+    {
+      "id": 1792672446572,
+      "pacienteId": 1786622156353,
+      "paciente": "ANA",
+      "localTipo": "GUICHÊ",
+      "localNumero": "1",
+      "data": "2026-10-22T12:34:06.573Z"
+    },
+    {
+      "id": 1792681109492,
+      "pacienteId": 1792672168798,
+      "paciente": "ana",
+      "localTipo": "GUICHÊ",
+      "localNumero": "1",
+      "data": "2026-10-22T14:58:29.492Z"
+    },
+    {
+      "id": 1795704535813,
+      "pacienteId": 1786622156353,
+      "paciente": "ANA",
+      "localTipo": "GUICHÊ",
+      "localNumero": "1",
+      "data": "2026-11-26T14:48:55.813Z"
+    },
+    {
+      "id": 1795705553423,
+      "pacienteId": 1795705346701,
+      "paciente": "ANA",
+      "localTipo": "GUICHÊ",
+      "localNumero": "1",
+      "data": "2026-11-26T15:05:53.423Z"
+    }
+  ],
+  "estoque": [
+    {
+      "id": 1795704835051,
+      "nome": "Paracetamol 750 mg",
+      "quantidade": 3,
+      "unidade": "comprimidos",
+      "categoria": "Analgesico/Antipirético",
+      "createdAt": "2026-11-26T14:53:55.051Z"
+    },
+    {
+      "id": 1795705298181,
+      "nome": "Paracetamol",
+      "quantidade": 18,
+      "unidade": "comprimidos",
+      "categoria": "Analgesico/Antipirético",
+      "createdAt": "2026-11-26T15:01:38.181Z"
+    },
+    {
+      "id": 1795705810333,
+      "nome": "Dipirona",
+      "quantidade": 10,
+      "unidade": "comprimidos",
+      "categoria": "Analgesico/Antipirético",
+      "createdAt": "2026-11-26T15:10:10.333Z"
+    }
+  ],
+  "sessoes": []
+}

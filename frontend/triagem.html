@@ -1,0 +1,1093 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Triagem Hospitalar | Vida Plenna</title>
+
+  <style>
+    :root {
+      --azul: #0D9488;
+      --azul-escuro: #0F172A;
+      --fundo: #F3F6F8;
+      --borda: #D9E1E8;
+      --texto: #0F172A;
+      --verde: #0D9488;
+      --vermelho: #c83d47;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--fundo);
+      color: var(--texto);
+    }
+
+    header {
+      background: white;
+      padding: 18px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+      border-bottom: 3px solid var(--azul);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo img {
+      width: 55px;
+      height: 55px;
+      object-fit: contain;
+    }
+
+    .logo h2 {
+      margin: 0;
+      color: var(--azul-escuro);
+    }
+
+    .logo p {
+      margin: 5px 0 0;
+      color: #64748B;
+      font-size: 13px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    main {
+      width: min(1200px, 94%);
+      margin: 28px auto;
+    }
+
+    .titulo-pagina {
+      margin-bottom: 24px;
+    }
+
+    .titulo-pagina h1 {
+      margin-bottom: 8px;
+      color: var(--azul-escuro);
+    }
+
+    .titulo-pagina p {
+      margin: 0;
+      color: #64748B;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid var(--borda);
+      border-radius: 13px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      color: var(--azul-escuro);
+    }
+
+    .descricao {
+      margin: 0 0 20px;
+      color: #64748B;
+      font-size: 14px;
+    }
+
+    .grade {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .campo {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .campo.completo {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #D9E1E8;
+      border-radius: 7px;
+      background: white;
+      font-size: 15px;
+      color: var(--texto);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid #CCFBF1;
+      border-color: var(--azul);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    button,
+    .link-botao {
+      border: none;
+      border-radius: 7px;
+      padding: 11px 15px;
+      background: var(--azul);
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover,
+    .link-botao:hover {
+      background: var(--azul-escuro);
+    }
+
+    button:focus-visible,
+    .link-botao:focus-visible {
+      outline: 3px solid #6366F1;
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .botao-verde {
+      background: var(--verde);
+    }
+
+    .botao-verde:hover {
+      background: #0F766E;
+    }
+
+    .botao-remover-tv {
+      background: #fde7e8;
+      border: 1px solid #efb8bc;
+      color: #a42531;
+    }
+
+    .botao-remover-tv:hover {
+      background: #f9d5d8;
+      color: #861d27;
+    }
+
+    .botao-cinza {
+      background: #64748B;
+    }
+
+    .acoes-formulario {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mensagem {
+      margin-top: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .mensagem:empty {
+      display: none;
+    }
+
+    .detalhes-paciente {
+      background: #F3F6F8;
+      border: 1px solid #D9E1E8;
+      border-radius: 9px;
+      padding: 15px;
+      margin: 16px 0;
+      line-height: 1.8;
+    }
+
+    .detalhes-paciente:empty {
+      display: none;
+    }
+
+    .tabela-responsiva {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th,
+    td {
+      padding: 13px 11px;
+      text-align: left;
+      border-bottom: 1px solid #D9E1E8;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #E8EEF2;
+      color: #0F172A;
+      font-size: 13px;
+    }
+
+    td {
+      font-size: 14px;
+    }
+
+    .acoes-tabela {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .acoes-tabela button {
+      padding: 9px 10px;
+      white-space: nowrap;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 6px 9px;
+      border-radius: 20px;
+      background: #E8EEF2;
+      color: #0F172A;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-verde {
+      background: #CCFBF1;
+      color: #0F766E;
+    }
+
+    .status-amarelo {
+      background: #fff3cd;
+      color: #805d00;
+    }
+
+    .status-vermelho {
+      background: #fde7e8;
+      color: #a42531;
+    }
+
+    .vazio {
+      text-align: center;
+      color: #64748B;
+      padding: 25px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #64748B;
+      font-size: 13px;
+    }
+
+    @media (max-width: 650px) {
+      header {
+        padding: 15px;
+      }
+
+      main {
+        width: 94%;
+        margin-top: 18px;
+      }
+
+      .card {
+        padding: 17px;
+      }
+
+      .grade {
+        grid-template-columns: 1fr;
+      }
+
+      .campo.completo {
+        grid-column: auto;
+      }
+
+      .header-actions {
+        width: 100%;
+      }
+
+      .header-actions > * {
+        flex: 1;
+      }
+    }
+  </style>
+  <script src="js/atalhos.js" defer></script>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">
+      <img src="logo2.png" alt="Logo Vida Plenna"
+           onerror="this.style.display='none'">
+
+      <div>
+        <h2>Vida Plenna</h2>
+        <p>Sistema de gestão hospitalar</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <a class="link-botao" href="index.html">Voltar ao início</a>
+      <button type="button" id="abrir-tv">📺 Abrir TV</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="titulo-pagina">
+      <h1>Triagem hospitalar</h1>
+      <p>Cadastro, classificação inicial e chamada de pacientes.</p>
+    </div>
+
+    <!-- 1. CADASTRO -->
+    <section class="card">
+      <h2>1. Registrar paciente</h2>
+      <p class="descricao">
+        Preencha os dados para registrar um novo paciente.
+      </p>
+
+      <form id="form-cadastro">
+        <div class="grade">
+          <div class="campo">
+            <label for="nome-novo">Nome completo *</label>
+            <input id="nome-novo" name="nome"
+                   autocomplete="name" required>
+          </div>
+
+          <div class="campo">
+            <label for="telefone-novo">Telefone *</label>
+            <input id="telefone-novo" name="telefone"
+                   type="tel" autocomplete="tel"
+                   placeholder="(00) 00000-0000" required>
+          </div>
+
+          <div class="campo">
+            <label for="cpf-novo">CPF *</label>
+            <input id="cpf-novo" name="cpf"
+                   inputmode="numeric"
+                   maxlength="14" autocomplete="off"
+                   placeholder="000.000.000-00"
+                   required>
+          </div>
+
+          <div class="campo">
+            <label for="tipo-novo">Tipo de atendimento *</label>
+            <select id="tipo-novo" name="tipo" required>
+              <option value="">Selecione</option>
+              <option value="Convênio">Convênio</option>
+              <option value="Particular">Particular</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="acoes-formulario">
+          <button type="submit" id="botao-cadastrar">
+            Registrar paciente
+          </button>
+        </div>
+
+        <p id="mensagem-cadastro" class="mensagem"
+           role="status"></p>
+      </form>
+    </section>
+
+    <!-- 2. CLASSIFICAÇÃO -->
+    <section class="card">
+      <h2>2. Classificação inicial</h2>
+      <p class="descricao">
+        Selecione um paciente registrado e preencha as informações
+        da triagem.
+      </p>
+
+      <form id="form-triagem">
+        <div class="grade">
+          <div class="campo completo">
+            <label for="paciente">Paciente *</label>
+            <select id="paciente" required>
+              <option value="">Selecione um paciente na lista abaixo</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="sintoma">Sintoma principal *</label>
+            <select id="sintoma" required>
+              <option value="">Selecione</option>
+              <option value="dor leve">Dor leve</option>
+              <option value="resfriado">Resfriado</option>
+              <option value="coriza">Coriza</option>
+              <option value="tosse">Tosse</option>
+              <option value="febre">Febre</option>
+              <option value="vomito">Vômito</option>
+              <option value="diarreia">Diarreia</option>
+              <option value="falta de ar">Falta de ar</option>
+              <option value="dor no peito">Dor no peito</option>
+              <option value="hemorragia">Hemorragia</option>
+              <option value="convulsao">Convulsão</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="temperatura">Temperatura (°C) *</label>
+            <input id="temperatura" type="number"
+                   min="0" max="45" step="0.1" required>
+          </div>
+
+          <div class="campo">
+            <label for="alergia">Alergias</label>
+            <input id="alergia"
+                   placeholder="Informe ou escreva 'Nenhuma informada'">
+          </div>
+
+          <div class="campo completo">
+            <label for="observacao">Observações</label>
+            <textarea id="observacao"
+              placeholder="Informações relevantes para a equipe"></textarea>
+          </div>
+        </div>
+
+        <div id="dados-selecionado"
+             class="detalhes-paciente"></div>
+
+        <div class="acoes-formulario">
+          <button type="submit" id="botao-salvar-triagem">
+            Salvar classificação
+          </button>
+
+          <button type="button" class="botao-cinza"
+                  id="limpar-triagem">
+            Limpar campos
+          </button>
+        </div>
+
+        <p id="mensagem-triagem" class="mensagem"
+           role="status"></p>
+      </form>
+    </section>
+
+    <!-- 3. LISTA -->
+    <section class="card">
+      <h2>3. Pacientes registrados na triagem</h2>
+      <p class="descricao">
+        Consulte os dados, selecione um paciente ou faça a chamada na TV.
+      </p>
+
+      <button type="button" class="botao-cinza"
+              id="atualizar-lista">
+        ↻ Atualizar lista
+      </button>
+
+      <div class="tabela-responsiva">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Telefone</th>
+              <th>Status</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+
+          <tbody id="lista-pacientes">
+            <tr>
+              <td colspan="4" class="vazio">
+                Carregando pacientes...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p id="mensagem-lista" class="mensagem"
+         role="status"></p>
+    </section>
+
+    <section class="card">
+      <h2>Chamadas enviadas para a TV</h2>
+      <p class="descricao">
+        Remova da tela e do histórico os pacientes que já foram chamados.
+      </p>
+      <div class="tabela-responsiva">
+        <table>
+          <thead>
+            <tr>
+              <th>Paciente</th>
+              <th>Última chamada</th>
+              <th>Chamadas</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="lista-chamadas-tv">
+            <tr>
+              <td colspan="4" class="vazio">Carregando chamadas...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p id="mensagem-chamadas-tv" class="mensagem" role="status"></p>
+    </section>
+  </main>
+
+  <footer>
+    Hospital Vida Plenna — Sistema de gestão hospitalar
+  </footer>
+
+  <script>
+    const API = "";
+
+    const formularioCadastro =
+      document.getElementById("form-cadastro");
+
+    const formularioTriagem =
+      document.getElementById("form-triagem");
+
+    const listaPacientes =
+      document.getElementById("lista-pacientes");
+
+    const selectPaciente =
+      document.getElementById("paciente");
+
+    let pacientes = [];
+
+    function formatarCpf(valor) {
+      const digitos = valor.replace(/\D/g, "").slice(0, 11);
+
+      if (digitos.length <= 3) return digitos;
+      if (digitos.length <= 6) {
+        return `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
+      }
+      if (digitos.length <= 9) {
+        return `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6)}`;
+      }
+      return `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`;
+    }
+
+    document.getElementById("cpf-novo").addEventListener("input", evento => {
+      evento.currentTarget.value = formatarCpf(evento.currentTarget.value);
+    });
+
+    // Lê a resposta do servidor e apresenta mensagens de erro.
+    async function requisicao(url, opcoes = {}) {
+      const resposta = await fetch(API + url, opcoes);
+
+      let dados = {};
+
+      try {
+        dados = await resposta.json();
+      } catch {
+        throw new Error(
+          "O servidor não retornou JSON. Confira a rota no backend."
+        );
+      }
+
+      if (!resposta.ok) {
+        throw new Error(
+          dados.erro || dados.mensagem ||
+          "O servidor não conseguiu concluir a operação."
+        );
+      }
+
+      return dados;
+    }
+
+    function mostrarMensagem(id, texto, sucesso = false) {
+      const elemento = document.getElementById(id);
+
+      elemento.textContent = texto;
+      elemento.style.color = sucesso ? "#0D9488" : "#c83d47";
+    }
+
+    function formatarStatus(status) {
+      const nomes = {
+        aguardando_triagem: "Aguardando triagem",
+        triagem: "Em triagem",
+        aguardando_medico: "Aguardando médico",
+        atendido: "Atendido"
+      };
+
+      return nomes[status] || status || "Não informado";
+    }
+
+    function criarCelula(texto) {
+      const celula = document.createElement("td");
+      celula.textContent = texto || "Não informado";
+      return celula;
+    }
+
+    function criarBotao(texto, classe, acao) {
+      const botao = document.createElement("button");
+
+      botao.type = "button";
+      botao.textContent = texto;
+      botao.className = classe;
+      botao.addEventListener("click", acao);
+
+      return botao;
+    }
+
+    // CADASTRAR UM NOVO PACIENTE
+    formularioCadastro.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+
+      const botao = document.getElementById("botao-cadastrar");
+      botao.disabled = true;
+
+      const dados = {
+        nome: document.getElementById("nome-novo").value.trim(),
+        telefone: document.getElementById("telefone-novo").value.trim(),
+        cpf: document.getElementById("cpf-novo").value.replace(/\D/g, ""),
+        tipo: document.getElementById("tipo-novo").value
+      };
+
+      try {
+        await requisicao("/atendimento", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(dados)
+        });
+
+        mostrarMensagem(
+          "mensagem-cadastro",
+          "Paciente registrado com sucesso!",
+          true
+        );
+
+        formularioCadastro.reset();
+
+        await carregarPacientes();
+      } catch (erro) {
+        mostrarMensagem("mensagem-cadastro", erro.message);
+      } finally {
+        botao.disabled = false;
+      }
+    });
+
+    // CARREGAR OS PACIENTES DO BACKEND
+    async function carregarPacientes() {
+      listaPacientes.innerHTML =
+        '<tr><td colspan="4" class="vazio">Carregando...</td></tr>';
+
+      try {
+        const dados = await requisicao("/pacientes-triagem");
+
+        if (!Array.isArray(dados)) {
+          throw new Error(
+            "A rota /pacientes-triagem precisa retornar uma lista."
+          );
+        }
+
+        pacientes = dados;
+
+        listaPacientes.innerHTML = "";
+        selectPaciente.innerHTML =
+          '<option value="">Selecione um paciente</option>';
+
+        if (pacientes.length === 0) {
+          listaPacientes.innerHTML =
+            '<tr><td colspan="4" class="vazio">' +
+            'Nenhum paciente aguardando triagem.</td></tr>';
+          return;
+        }
+
+        pacientes.forEach((paciente) => {
+          const opcao = document.createElement("option");
+          opcao.value = String(paciente.id);
+          opcao.textContent = paciente.nome || "Paciente sem nome";
+
+          selectPaciente.appendChild(opcao);
+
+          const linha = document.createElement("tr");
+
+          linha.appendChild(criarCelula(paciente.nome));
+          linha.appendChild(criarCelula(paciente.telefone));
+
+          const celulaStatus = document.createElement("td");
+          const etiqueta = document.createElement("span");
+
+          etiqueta.className = "status";
+          etiqueta.textContent = formatarStatus(paciente.status);
+
+          if (paciente.status === "atendido") {
+            etiqueta.classList.add("status-verde");
+          } else if (paciente.status === "aguardando_medico") {
+            etiqueta.classList.add("status-amarelo");
+          }
+
+          celulaStatus.appendChild(etiqueta);
+          linha.appendChild(celulaStatus);
+
+          const celulaAcoes = document.createElement("td");
+          const grupo = document.createElement("div");
+          grupo.className = "acoes-tabela";
+
+          const botaoSelecionar = criarBotao(
+            "Selecionar",
+            "",
+            () => selecionarPaciente(paciente)
+          );
+
+          const botaoTV = criarBotao(
+            "📺 Chamar na TV",
+            "botao-verde",
+            () => chamarNaTV(paciente, botaoTV)
+          );
+
+          grupo.append(botaoSelecionar, botaoTV);
+          celulaAcoes.appendChild(grupo);
+          linha.appendChild(celulaAcoes);
+
+          listaPacientes.appendChild(linha);
+        });
+
+        mostrarMensagem(
+          "mensagem-lista",
+          `Total de pacientes exibidos: ${pacientes.length}.`,
+          true
+        );
+      } catch (erro) {
+        console.error("Erro ao carregar pacientes:", erro);
+
+        listaPacientes.innerHTML =
+          '<tr><td colspan="4" class="vazio">' +
+          'Não foi possível carregar os pacientes.</td></tr>';
+
+        mostrarMensagem("mensagem-lista", erro.message);
+      }
+    }
+
+    async function carregarChamadasTV() {
+      const lista = document.getElementById("lista-chamadas-tv");
+      const mensagem = document.getElementById("mensagem-chamadas-tv");
+      lista.replaceChildren();
+
+      try {
+        const dados = await requisicao("/tv/chamada");
+        if (!Array.isArray(dados.historico)) {
+          throw new Error("O servidor retornou um histórico de TV inválido.");
+        }
+
+        const porPaciente = new Map();
+        dados.historico.forEach(chamada => {
+          const pacienteId = String(chamada.pacienteId);
+          const existente = porPaciente.get(pacienteId);
+
+          if (existente) {
+            existente.quantidade += 1;
+          } else {
+            porPaciente.set(pacienteId, {
+              ...chamada,
+              quantidade: 1
+            });
+          }
+        });
+
+        if (porPaciente.size === 0) {
+          const linha = document.createElement("tr");
+          const celula = criarCelula("Nenhum paciente foi chamado na TV.");
+          celula.colSpan = 4;
+          celula.className = "vazio";
+          linha.appendChild(celula);
+          lista.appendChild(linha);
+          mensagem.textContent = "";
+          return;
+        }
+
+        porPaciente.forEach(chamada => {
+          const linha = document.createElement("tr");
+          linha.appendChild(criarCelula(
+            chamada.paciente || chamada.pacienteNome || "Paciente sem nome"
+          ));
+
+          const dataChamada = Date.parse(chamada.data);
+          const dataFormatada = Number.isNaN(dataChamada)
+            ? "Data não informada"
+            : new Intl.DateTimeFormat("pt-BR", {
+                dateStyle: "short",
+                timeStyle: "short"
+              }).format(new Date(dataChamada));
+          linha.appendChild(criarCelula(
+            `${chamada.localTipo || "GUICHÊ"} ${chamada.localNumero || "1"} · ${dataFormatada}`
+          ));
+          linha.appendChild(criarCelula(String(chamada.quantidade)));
+
+          const celulaAcoes = document.createElement("td");
+          const grupo = document.createElement("div");
+          grupo.className = "acoes-tabela";
+          const botao = criarBotao(
+            "Remover da TV",
+            "botao-remover-tv",
+            () => removerPacienteDaTV(chamada, botao)
+          );
+          grupo.appendChild(botao);
+          celulaAcoes.appendChild(grupo);
+          linha.appendChild(celulaAcoes);
+          lista.appendChild(linha);
+        });
+        mensagem.textContent = "";
+      } catch (erro) {
+        const linha = document.createElement("tr");
+        const celula = criarCelula("Não foi possível carregar as chamadas.");
+        celula.colSpan = 4;
+        celula.className = "vazio";
+        linha.appendChild(celula);
+        lista.appendChild(linha);
+        mensagem.textContent = erro.message ||
+          "Não foi possível carregar as chamadas da TV.";
+      }
+    }
+
+    async function removerPacienteDaTV(chamada, botao) {
+      const nome = chamada.paciente || chamada.pacienteNome || "este paciente";
+      if (!window.confirm(`Remover todas as chamadas de ${nome} da TV?`)) {
+        return;
+      }
+
+      botao.disabled = true;
+      const textoAnterior = botao.textContent;
+      botao.textContent = "Removendo...";
+
+      try {
+        const resultado = await requisicao(
+          `/tv/chamada/paciente/${encodeURIComponent(chamada.pacienteId)}`,
+          { method: "DELETE" }
+        );
+        await carregarChamadasTV();
+        mostrarMensagem(
+          "mensagem-chamadas-tv",
+          resultado.mensagem,
+          true
+        );
+      } catch (erro) {
+        mostrarMensagem("mensagem-chamadas-tv", erro.message);
+      } finally {
+        botao.disabled = false;
+        botao.textContent = textoAnterior;
+      }
+    }
+
+    // SELECIONAR UM PACIENTE E EXIBIR SEUS DADOS
+    function selecionarPaciente(paciente) {
+      selectPaciente.value = String(paciente.id);
+
+      document.getElementById("dados-selecionado").textContent =
+        `Paciente: ${paciente.nome || "Não informado"} | ` +
+        `Telefone: ${paciente.telefone || "Não informado"} | ` +
+        `CPF: ${paciente.cpf || "Não informado"} | ` +
+        `Status: ${formatarStatus(paciente.status)}`;
+
+      mostrarMensagem(
+        "mensagem-triagem",
+        "Paciente selecionado. Você pode preencher a classificação.",
+        true
+      );
+
+      document.getElementById("sintoma").focus();
+
+      document.getElementById("form-triagem").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    }
+
+    selectPaciente.addEventListener("change", () => {
+      const paciente = pacientes.find(
+        (p) => String(p.id) === selectPaciente.value
+      );
+
+      if (paciente) {
+        document.getElementById("dados-selecionado").textContent =
+          `Paciente: ${paciente.nome || "Não informado"} | ` +
+          `Telefone: ${paciente.telefone || "Não informado"} | ` +
+          `CPF: ${paciente.cpf || "Não informado"} | ` +
+          `Status: ${formatarStatus(paciente.status)}`;
+      } else {
+        document.getElementById("dados-selecionado").textContent = "";
+      }
+    });
+
+    // SALVAR A CLASSIFICAÇÃO INICIAL
+    formularioTriagem.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+
+      const pacienteId = selectPaciente.value;
+      const sintoma = document.getElementById("sintoma").value;
+      const temperatura =
+        document.getElementById("temperatura").value;
+
+      if (!pacienteId) {
+        mostrarMensagem(
+          "mensagem-triagem",
+          "Selecione um paciente antes de salvar."
+        );
+        return;
+      }
+
+      if (!sintoma || temperatura === "") {
+        mostrarMensagem(
+          "mensagem-triagem",
+          "Preencha o sintoma e a temperatura."
+        );
+        return;
+      }
+
+      const paciente = pacientes.find(
+        (p) => String(p.id) === pacienteId
+      );
+
+      if (!paciente) {
+        mostrarMensagem(
+          "mensagem-triagem",
+          "Paciente não encontrado. Atualize a lista."
+        );
+        return;
+      }
+
+      const botao =
+        document.getElementById("botao-salvar-triagem");
+
+      botao.disabled = true;
+
+      const dados = {
+        pacienteId: paciente.id,
+        pacienteNome: paciente.nome,
+        sintomas: sintoma,
+        temperatura: Number(temperatura),
+        alergia: document.getElementById("alergia").value.trim(),
+        observacao: document.getElementById("observacao").value.trim()
+      };
+
+      try {
+        await requisicao("/triagem", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(dados)
+        });
+
+        mostrarMensagem(
+          "mensagem-triagem",
+          "Classificação salva com sucesso!",
+          true
+        );
+
+        formularioTriagem.reset();
+        document.getElementById("dados-selecionado").textContent = "";
+
+        await carregarPacientes();
+      } catch (erro) {
+        console.error("Erro ao salvar classificação:", erro);
+        mostrarMensagem("mensagem-triagem", erro.message);
+      } finally {
+        botao.disabled = false;
+      }
+    });
+
+    // LIMPAR OS CAMPOS DA CLASSIFICAÇÃO
+    document.getElementById("limpar-triagem")
+      .addEventListener("click", () => {
+        formularioTriagem.reset();
+
+        document.getElementById("dados-selecionado").textContent = "";
+        document.getElementById("mensagem-triagem").textContent = "";
+      });
+
+    // CHAMAR NA TV
+    async function chamarNaTV(paciente, botao) {
+      const textoAnterior = botao.textContent;
+
+      botao.disabled = true;
+      botao.textContent = "Chamando...";
+
+      try {
+        await requisicao("/tv/chamada", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            pacienteId: paciente.id,
+            localTipo: "GUICHÊ",
+            localNumero: "1"
+          })
+        });
+
+        await carregarChamadasTV();
+        botao.textContent = "Chamado!";
+        mostrarMensagem(
+          "mensagem-lista",
+          `Chamada enviada para a TV: ${paciente.nome}.`,
+          true
+        );
+      } catch (erro) {
+        console.error("Erro ao chamar paciente:", erro);
+        botao.textContent = textoAnterior;
+
+        mostrarMensagem("mensagem-lista", erro.message);
+      } finally {
+        botao.disabled = false;
+
+        if (botao.textContent === "Chamado!") {
+          setTimeout(() => {
+            botao.textContent = "📺 Chamar na TV";
+          }, 2500);
+        }
+      }
+    }
+
+    // ABRIR O PAINEL DE CHAMADAS EM OUTRA ABA
+    document.getElementById("abrir-tv").addEventListener("click", () => {
+      window.open("tv.html", "_blank");
+    });
+
+    document.getElementById("atualizar-lista")
+      .addEventListener("click", carregarPacientes);
+
+    // INICIAR A PÁGINA
+    carregarPacientes();
+    carregarChamadasTV();
+  </script>
+</body>
+</html>

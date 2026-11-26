@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Vida Plenna - Atendimento</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/atalhos.js" defer></script>
+</head>
+
+<body>
+    <main class="container atendimento-container">
+        <nav class="page-nav" aria-label="Navegação">
+            <a href="index.html">Voltar ao início</a>
+            <a class="page-nav-button" href="almoxarifado.html">
+                Abrir almoxarifado
+            </a>
+        </nav>
+
+        <header class="app-page-header">
+            <img src="logo2.png" class="brand-logo" alt="Hospital Vida Plenna">
+            <div>
+                <p class="app-eyebrow">Hospital Vida Plenna</p>
+                <h1>Atendimento</h1>
+                <p class="subtitulo">Cadastro de pacientes para encaminhamento à triagem.</p>
+            </div>
+        </header>
+
+        <section class="page-panel">
+            <div class="section-heading">
+                <h2>Dados do paciente</h2>
+                <p>Preencha os campos para iniciar o atendimento.</p>
+            </div>
+
+            <form id="form-atendimento" class="atendimento-form">
+                <div class="atendimento-form-grid">
+                    <div class="form-field">
+                        <label for="nome">Nome do paciente</label>
+                        <input id="nome" name="nome" autocomplete="name" placeholder="Nome completo" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="telefone">Telefone</label>
+                        <input id="telefone" name="telefone" type="tel" autocomplete="tel" placeholder="(00) 00000-0000"
+                            required>
+                    </div>
+                    <div class="form-field">
+                        <label for="cpf">CPF</label>
+                        <input id="cpf" name="cpf" type="text" inputmode="numeric" maxlength="14" autocomplete="off"
+                            placeholder="000.000.000-00" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="tipo">Tipo de atendimento</label>
+                        <select id="tipo" name="tipo" required>
+                            <option value="">Selecione o tipo de atendimento</option>
+                            <option value="Convênio">Convênio</option>
+                            <option value="Particular">Particular</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit">Cadastrar paciente</button>
+                </div>
+                <p id="mensagem" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        const campoCpf = document.getElementById("cpf");
+
+        function formatarCpf(valor) {
+            const digitos = valor.replace(/\D/g, "").slice(0, 11);
+
+            if (digitos.length <= 3) return digitos;
+            if (digitos.length <= 6) {
+                return `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
+            }
+            if (digitos.length <= 9) {
+                return `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6)}`;
+            }
+            return `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`;
+        }
+
+        campoCpf.addEventListener("input", () => {
+            campoCpf.value = formatarCpf(campoCpf.value);
+        });
+
+        document.getElementById("form-atendimento")
+            .addEventListener("submit", async (evento) => {
+                evento.preventDefault();
+
+                const cpf = campoCpf.value.replace(/\D/g, "");
+                const mensagem = document.getElementById("mensagem");
+                const formulario = evento.currentTarget;
+
+                if (cpf.length !== 11) {
+                    mensagem.textContent = "O CPF deve possuir 11 números.";
+                    return;
+                }
+
+                const botao = evento.currentTarget.querySelector("button");
+                botao.disabled = true;
+                mensagem.textContent = "";
+
+                try {
+                    const resposta = await fetch("/atendimento", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            nome: document.getElementById("nome").value.trim(),
+                            telefone: document.getElementById("telefone").value.trim(),
+                            cpf,
+                            tipo: document.getElementById("tipo").value
+                        })
+                    });
+                    const dados = await resposta.json();
+
+                    if (!resposta.ok) {
+                        throw new Error(dados.erro || "Erro ao cadastrar paciente.");
+                    }
+
+                    mensagem.textContent = "Paciente cadastrado. Abrindo a triagem...";
+                    formulario.reset();
+                    window.location.href = "triagem.html";
+                } catch (erro) {
+                    mensagem.textContent = erro.message ||
+                        "Não foi possível conectar ao servidor.";
+                } finally {
+                    botao.disabled = false;
+                }
+            });
+    </script>
+</body>
+
+</html>

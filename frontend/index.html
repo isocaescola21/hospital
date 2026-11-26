@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Vida Plenna - Login</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/atalhos.js" defer></script>
+</head>
+<body>
+    <main class="container login-container">
+        <img src="logo2.png" alt="Hospital Vida Plenna" class="logo">
+        <section class="login-card">
+            <p class="login-eyebrow">Hospital Vida Plenna</p>
+            <h2>Acesso ao sistema</h2>
+            <p class="login-description">Entre com seu usuário e senha para continuar.</p>
+            <form id="formLogin">
+                <input type="text" id="usuario" autocomplete="username"
+                       placeholder="Usuário" required>
+                <input type="password" id="senha" autocomplete="current-password"
+                       placeholder="Senha" required>
+                <button type="submit" id="botaoLogin">Entrar</button>
+                <p id="mensagemLogin" role="status"></p>
+            </form>
+            <a class="login-admin-link" href="admin.html">Configuração / administração</a>
+        </section>
+    </main>
+
+    <script>
+        const destinos = {
+            admin: "admin.html",
+            atendimento: "atendimento.html",
+            triagem: "triagem.html",
+            medico: "medico.html",
+            almoxarifado: "almoxarifado.html"
+        };
+
+        document.getElementById("formLogin")
+            .addEventListener("submit", async (evento) => {
+                evento.preventDefault();
+                const formulario = evento.currentTarget;
+                const botao = document.getElementById("botaoLogin");
+                const mensagem = document.getElementById("mensagemLogin");
+                botao.disabled = true;
+                mensagem.textContent = "";
+
+                try {
+                    const resposta = await fetch("/login", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            usuario: document.getElementById("usuario").value.trim(),
+                            senha: document.getElementById("senha").value
+                        })
+                    });
+                    const dados = await resposta.json();
+                    if (!resposta.ok) {
+                        throw new Error(dados.erro || "Falha na autenticação.");
+                    }
+
+                    const destino = destinos[dados.tipo];
+                    if (!destino) {
+                        throw new Error("Este usuário não possui um setor válido.");
+                    }
+
+                    formulario.reset();
+                    window.location.replace(destino);
+                } catch (erro) {
+                    mensagem.textContent = erro.message ||
+                        "Não foi possível conectar ao servidor.";
+                } finally {
+                    botao.disabled = false;
+                }
+            });
+    </script>
+</body>
+</html>

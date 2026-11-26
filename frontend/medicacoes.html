@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Vida Plenna - Medicações Prescritas</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/atalhos.js" defer></script>
+</head>
+<body>
+    <main class="container">
+        <a href="index.html">Voltar ao início</a>
+        <img src="logo2.png" class="logo" alt="Hospital Vida Plenna">
+        <h2>Medicações Prescritas</h2>
+        <p class="subtitulo">Relação de medicamentos prescritos pelos médicos.</p>
+        <div id="listaMedicacoes" role="status">Carregando medicações...</div>
+    </main>
+
+    <script>
+        async function carregarMedicacoesPrescritas() {
+            const lista = document.getElementById("listaMedicacoes");
+
+            try {
+                const resposta = await fetch("/medicacoes");
+                const consultas = await resposta.json();
+                if (!resposta.ok) {
+                    throw new Error(consultas.erro || "Erro ao carregar as medicações.");
+                }
+                if (!Array.isArray(consultas)) {
+                    throw new Error("O servidor retornou uma lista inválida.");
+                }
+
+                lista.replaceChildren();
+                if (consultas.length === 0) {
+                    const vazio = document.createElement("p");
+                    vazio.className = "card";
+                    vazio.textContent = "Nenhuma medicação prescrita.";
+                    lista.appendChild(vazio);
+                    return;
+                }
+
+                consultas.forEach((consulta) => {
+                    const card = document.createElement("section");
+                    card.className = "card";
+
+                    const nome = document.createElement("h3");
+                    nome.textContent = consulta.paciente || "Paciente";
+                    card.appendChild(nome);
+
+                    const medicamentos = Array.isArray(consulta.medicamentos)
+                        ? consulta.medicamentos
+                            .map(item =>
+                                `${item.nome}: ${item.quantidade} ${item.unidade}`
+                            )
+                            .join(", ")
+                        : consulta.medicacao;
+
+                    [
+                        ["💊 Medicação utilizada", medicamentos],
+                        ["🩺 Diagnóstico", consulta.diagnostico],
+                        ["📝 Observações", consulta.obs || "Nenhuma"]
+                    ].forEach(([rotulo, valor]) => {
+                        const paragrafo = document.createElement("p");
+                        const titulo = document.createElement("strong");
+                        titulo.textContent = `${rotulo}:`;
+                        paragrafo.append(titulo, document.createElement("br"));
+                        paragrafo.appendChild(
+                            document.createTextNode(valor || "Não informado")
+                        );
+                        card.appendChild(paragrafo);
+                    });
+
+                    lista.appendChild(card);
+                });
+            } catch (erro) {
+                lista.textContent = erro.message ||
+                    "Erro ao carregar as medicações.";
+            }
+        }
+
+        carregarMedicacoesPrescritas();
+    </script>
+</body>
+</html>
