@@ -1053,7 +1053,7 @@ app.use((erro, req, res, next) => {
 // ======================================
 
 if (require.main === module) {
-    app.listen(PORT, "127.0.0.1", () => {
+    app.listen(PORT, "0.0.0.0", () => {
         console.log(
             `Hospital Vida Plenna rodando em http://localhost:${PORT}`
         );
@@ -1061,3 +1061,4 @@ if (require.main === module) {
 }
 
 module.exports = app;
+
