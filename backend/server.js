@@ -414,16 +414,20 @@ function calcularRisco(sintomas, temperatura) {
         "diarreia"
     ];
 
-    if (sinaisGraves.includes(sintoma) || temperatura >= 40) {
+    if (sinaisGraves.includes(sintoma) || temperatura >= 39) {
         return "vermelho";
     }
 
-    if (temperatura >= 39 || sinaisModerados.includes(sintoma)) {
+    if (
+        temperatura >= 37.5 ||
+        sinaisModerados.includes(sintoma) ||
+        sintoma === "tosse"
+    ) {
         return "amarelo";
     }
 
-    if (temperatura >= 38 || sintoma === "tosse") {
-        return "amarelo";
+    if (temperatura < 36) {
+        return "azul";
     }
 
     return "verde";
@@ -463,25 +467,6 @@ app.post("/triagem", (req, res) => {
             });
         }
 
-        const riscoInformado = req.body.risco === undefined
-            ? ""
-            : texto(req.body.risco).toLowerCase();
-        const classificacoesValidas = [
-            "azul",
-            "verde",
-            "amarelo",
-            "vermelho"
-        ];
-
-        if (
-            req.body.risco !== undefined &&
-            !classificacoesValidas.includes(riscoInformado)
-        ) {
-            return res.status(400).json({
-                erro: "Selecione uma classificação de risco válida."
-            });
-        }
-
         const paciente = db.pacientes.find(
             p => Number(p.id) === pacienteId
         );
@@ -501,8 +486,7 @@ app.post("/triagem", (req, res) => {
             });
         }
 
-        const risco = riscoInformado ||
-            calcularRisco(sintomas, temperatura);
+        const risco = calcularRisco(sintomas, temperatura);
 
         const triagem = {
             id: Date.now(),
