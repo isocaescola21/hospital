@@ -307,38 +307,6 @@
       color: #a42531;
     }
 
-    .status-azul {
-      background: #dbeafe;
-      color: #1d4ed8;
-    }
-
-    .risco-opcoes {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .opcao-risco {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 8px 10px;
-      border: 1px solid var(--borda);
-      border-radius: 7px;
-      cursor: pointer;
-    }
-
-    .opcao-risco input {
-      width: auto;
-      margin: 0;
-      accent-color: var(--azul);
-    }
-
-    .opcao-risco:focus-within {
-      outline: 2px solid #6366F1;
-      outline-offset: 2px;
-    }
-
     .ajuda-campo {
       color: #64748B;
       font-size: 12px;
@@ -508,32 +476,10 @@
             <label for="temperatura">Temperatura (°C) *</label>
             <input id="temperatura" type="number"
                    min="0" max="41" step="0.1" required>
-            <small class="ajuda-campo">Limite permitido: 41 °C.</small>
-          </div>
-
-          <div class="campo completo" role="group"
-               aria-labelledby="rotulo-risco">
-            <label id="rotulo-risco">Classificação de risco *</label>
-            <div class="risco-opcoes">
-              <label class="opcao-risco">
-                <input type="radio" name="risco" value="azul" required>
-                <span class="status status-azul">Azul</span>
-              </label>
-              <label class="opcao-risco">
-                <input type="radio" name="risco" value="verde" required>
-                <span class="status status-verde">Verde</span>
-              </label>
-              <label class="opcao-risco">
-                <input type="radio" name="risco" value="amarelo" required>
-                <span class="status status-amarelo">Amarelo</span>
-              </label>
-              <label class="opcao-risco">
-                <input type="radio" name="risco" value="vermelho" required>
-                <span class="status status-vermelho">Vermelho</span>
-              </label>
-            </div>
             <small class="ajuda-campo">
-              Selecione conforme o protocolo da unidade.
+              Risco automático: abaixo de 36 °C, azul; 36–37,4 °C, verde;
+              37,5–38,9 °C, amarelo; 39–41 °C, vermelho. Sintomas graves
+              também elevam o risco.
             </small>
           </div>
 
@@ -1020,9 +966,6 @@
       const temperatura =
         document.getElementById("temperatura").value;
       const temperaturaValor = Number(temperatura);
-      const risco = formularioTriagem.querySelector(
-        'input[name="risco"]:checked'
-      );
 
       if (!pacienteId) {
         mostrarMensagem(
@@ -1032,10 +975,10 @@
         return;
       }
 
-      if (!sintoma || temperatura === "" || !risco) {
+      if (!sintoma || temperatura === "") {
         mostrarMensagem(
           "mensagem-triagem",
-          "Preencha o sintoma, a temperatura e a classificação de risco."
+          "Preencha o sintoma e a temperatura."
         );
         return;
       }
@@ -1074,13 +1017,12 @@
         pacienteNome: paciente.nome,
         sintomas: sintoma,
         temperatura: temperaturaValor,
-        risco: risco.value,
         alergia: document.getElementById("alergia").value.trim(),
         observacao: document.getElementById("observacao").value.trim()
       };
 
       try {
-        await requisicao("/triagem", {
+        const resultado = await requisicao("/triagem", {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
@@ -1090,7 +1032,7 @@
 
         mostrarMensagem(
           "mensagem-triagem",
-          "Classificação salva com sucesso!",
+          `Triagem salva. Risco automático: ${resultado.triagem.risco}.`,
           true
         );
 
