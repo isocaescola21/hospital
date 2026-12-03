@@ -203,6 +203,19 @@
             card.appendChild(paragrafo);
         }
 
+        function adicionarRisco(card, risco) {
+            const paragrafo = document.createElement("p");
+            const rotulo = document.createElement("strong");
+            const etiqueta = document.createElement("span");
+            const valor = risco || "Não informado";
+
+            rotulo.textContent = "Risco: ";
+            etiqueta.className = `risco-badge risco-${valor.toLowerCase()}`;
+            etiqueta.textContent = valor;
+            paragrafo.append(rotulo, etiqueta);
+            card.appendChild(paragrafo);
+        }
+
         async function carregarPacientes() {
             const lista = document.getElementById("pacientes");
             const mensagem = document.getElementById("mensagem-pacientes");
@@ -248,7 +261,7 @@
                             ? "Não informada"
                             : `${paciente.temperatura} °C`
                     );
-                    adicionarInformacao(card, "Risco", paciente.risco);
+                    adicionarRisco(card, paciente.risco);
                     adicionarInformacao(card, "Alergia", paciente.alergia);
                     adicionarInformacao(card, "Observação da triagem", paciente.observacao);
 
