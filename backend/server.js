@@ -419,7 +419,7 @@ function calcularRisco(sintomas, temperatura) {
     }
 
     if (temperatura >= 39 || sinaisModerados.includes(sintoma)) {
-        return "laranja";
+        return "amarelo";
     }
 
     if (temperatura >= 38 || sintoma === "tosse") {
@@ -456,10 +456,29 @@ app.post("/triagem", (req, res) => {
             req.body.temperatura === undefined ||
             !Number.isFinite(temperatura) ||
             temperatura < 0 ||
-            temperatura > 45
+            temperatura > 41
         ) {
             return res.status(400).json({
-                erro: "Informe uma temperatura entre 0 °C e 45 °C."
+                erro: "Informe uma temperatura entre 0 °C e 41 °C."
+            });
+        }
+
+        const riscoInformado = req.body.risco === undefined
+            ? ""
+            : texto(req.body.risco).toLowerCase();
+        const classificacoesValidas = [
+            "azul",
+            "verde",
+            "amarelo",
+            "vermelho"
+        ];
+
+        if (
+            req.body.risco !== undefined &&
+            !classificacoesValidas.includes(riscoInformado)
+        ) {
+            return res.status(400).json({
+                erro: "Selecione uma classificação de risco válida."
             });
         }
 
@@ -482,7 +501,8 @@ app.post("/triagem", (req, res) => {
             });
         }
 
-        const risco = calcularRisco(sintomas, temperatura);
+        const risco = riscoInformado ||
+            calcularRisco(sintomas, temperatura);
 
         const triagem = {
             id: Date.now(),
@@ -1061,4 +1081,3 @@ if (require.main === module) {
 }
 
 module.exports = app;
-
