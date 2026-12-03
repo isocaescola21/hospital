@@ -1043,6 +1043,34 @@ small {
     color: var(--color-ink);
 }
 
+.risco-badge {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.risco-azul {
+    background: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.risco-verde {
+    background: #CCFBF1;
+    color: #0F766E;
+}
+
+.risco-amarelo {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.risco-vermelho {
+    background: #FEE2E2;
+    color: #B91C1C;
+}
+
 .medico-action-button {
     width: 100%;
     margin-top: 12px;
