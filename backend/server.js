@@ -376,7 +376,9 @@ app.get("/pacientes-triagem", (req, res) => {
         const pacientes = db.pacientes.filter(
             paciente =>
                 paciente.status !== "atendido" &&
-                paciente.status !== "cancelado"
+                paciente.status !== "cancelado" &&
+                paciente.status !== "alta" &&
+                paciente.status !== "internado"
         );
 
         return res.json(pacientes);
@@ -753,7 +755,64 @@ app.post("/consulta", (req, res) => {
 });
 
 // ======================================
-// 14. LISTAR CONSULTAS
+// 14. DEFINIR ALTA OU INTERNAÇÃO
+// ======================================
+
+app.patch("/pacientes/:id/status", (req, res) => {
+    try {
+        const pacienteId = Number(req.params.id);
+        const status = texto(req.body.status);
+
+        if (!Number.isSafeInteger(pacienteId) || pacienteId <= 0) {
+            return res.status(400).json({
+                erro: "Informe um paciente válido."
+            });
+        }
+
+        if (!["alta", "internado"].includes(status)) {
+            return res.status(400).json({
+                erro: "Selecione alta ou internação."
+            });
+        }
+
+        const db = readDB();
+        const paciente = db.pacientes.find(
+            item => Number(item.id) === pacienteId
+        );
+
+        if (!paciente) {
+            return res.status(404).json({
+                erro: "Paciente não encontrado."
+            });
+        }
+
+        if (!["aguardando_medico", "atendido"].includes(paciente.status)) {
+            return res.status(409).json({
+                erro: "O paciente não está disponível para alta ou internação."
+            });
+        }
+
+        paciente.status = status;
+        paciente.dataConduta = new Date().toISOString();
+        writeDB(db);
+
+        return res.json({
+            mensagem: status === "alta"
+                ? "Alta registrada com sucesso."
+                : "Internação registrada com sucesso.",
+            paciente
+        });
+    } catch (erro) {
+        return responderErro(
+            res,
+            erro,
+            "Erro ao atualizar a situação do paciente."
+        );
+    }
+});
+
+// ======================================
+// 15. LISTAR CONSULTAS
 // ======================================
 
 app.get("/medicacoes", (req, res) => {
