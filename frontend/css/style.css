@@ -1080,6 +1080,24 @@ small {
     margin-top: 18px;
 }
 
+.patient-disposition {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
+}
+
+.patient-disposition > p:first-child {
+    margin: 0 0 10px;
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.patient-disposition-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
 @media(max-width: 650px) {
     .atendimento-container,
     .medico-container {
