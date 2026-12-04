@@ -73,6 +73,18 @@
                 </div>
                 <button type="submit">Salvar consulta</button>
                 <p id="mensagem-consulta" role="status" aria-live="polite"></p>
+                <div id="acoes-paciente" class="patient-disposition" hidden>
+                    <p>Defina a conduta do paciente:</p>
+                    <div class="patient-disposition-buttons">
+                        <button type="button" class="btn-success" id="botao-alta">
+                            Dar alta
+                        </button>
+                        <button type="button" class="btn-secondary" id="botao-internar">
+                            Internar
+                        </button>
+                    </div>
+                    <p id="mensagem-conduta" role="status" aria-live="polite"></p>
+                </div>
             </form>
         </section>
     </main>
@@ -273,6 +285,8 @@
                         pacienteSelecionado = paciente;
                         document.getElementById("paciente").value =
                             paciente.nome || "Paciente sem nome";
+                        document.getElementById("acoes-paciente").hidden = false;
+                        document.getElementById("mensagem-conduta").textContent = "";
                         document.getElementById("diagnostico").focus();
                     });
                     card.appendChild(botao);
@@ -301,7 +315,7 @@
                     return;
                 }
 
-                const botao = formulario.querySelector("button");
+                const botao = formulario.querySelector('[type="submit"]');
                 botao.disabled = true;
                 mensagem.textContent = "";
 
@@ -332,9 +346,10 @@
 
                     mensagem.textContent = dados.mensagem || "Consulta salva.";
                     formulario.reset();
+                    document.getElementById("paciente").value =
+                        pacienteSelecionado.nome || "Paciente sem nome";
                     document.getElementById("medicamentos-utilizados")
                         .replaceChildren();
-                    pacienteSelecionado = null;
                     await Promise.all([carregarPacientes(), carregarEstoque()]);
                 } catch (erro) {
                     mensagem.textContent = erro.message ||
@@ -343,6 +358,55 @@
                     botao.disabled = false;
                 }
             });
+
+        async function atualizarStatusPaciente(status) {
+            const mensagem = document.getElementById("mensagem-conduta");
+            const botoes = [
+                document.getElementById("botao-alta"),
+                document.getElementById("botao-internar")
+            ];
+
+            if (!pacienteSelecionado) {
+                mensagem.textContent = "Selecione um paciente antes de continuar.";
+                return;
+            }
+
+            botoes.forEach(botao => botao.disabled = true);
+            mensagem.textContent = "";
+
+            try {
+                const resposta = await fetch(
+                    `/pacientes/${encodeURIComponent(pacienteSelecionado.id)}/status`,
+                    {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ status })
+                    }
+                );
+                const dados = await resposta.json();
+                if (!resposta.ok) {
+                    throw new Error(dados.erro || "Não foi possível atualizar o paciente.");
+                }
+
+                document.getElementById("mensagem-consulta").textContent =
+                    dados.mensagem;
+                document.getElementById("form-consulta").reset();
+                document.getElementById("medicamentos-utilizados").replaceChildren();
+                document.getElementById("acoes-paciente").hidden = true;
+                pacienteSelecionado = null;
+                await carregarPacientes();
+            } catch (erro) {
+                mensagem.textContent = erro.message ||
+                    "Não foi possível atualizar o paciente.";
+            } finally {
+                botoes.forEach(botao => botao.disabled = false);
+            }
+        }
+
+        document.getElementById("botao-alta")
+            .addEventListener("click", () => atualizarStatusPaciente("alta"));
+        document.getElementById("botao-internar")
+            .addEventListener("click", () => atualizarStatusPaciente("internado"));
 
         document.getElementById("atualizar-pacientes")
             .addEventListener("click", carregarPacientes);
